@@ -1,0 +1,171 @@
+title: SURE adds MER static and dynamic regression pipelines
+summary: SURE now evaluates Music Emotion Recognition (MER) valence and arousal predictions
+  on static clips and 0.5-second dynamic time series. It supports rmse (default),
+  mae, pcc, r2, ccc and their dynamic_* variants through sure-eval. Both reference_jsonl
+  and sample_output are required; dynamic routes also report micro and macro_song
+  breakdowns.
+limitations: Inputs must be JSONL with finite numeric valence and arousal values.
+  Static rows align by music_id; dynamic rows align by music_id and frame_time, with
+  timestamp_tolerance_sec supported as an option. No benchmark scores or test outcomes
+  are reported.
+zh:
+  title: SURE 新增 MER 静态与动态回归流水线
+  summary: SURE 现可评估音乐情感识别（MER）的效价（valence）与唤醒度（arousal）预测，支持静态片段和 0.5 秒动态时间序列。通过
+    sure-eval 提供 rmse（默认）、mae、pcc、r2、ccc 及对应 dynamic_* 指标。必须提供 reference_jsonl 和 sample_output；动态路由还报告
+    micro 与 macro_song 分项。
+  limitations: 输入必须为 JSONL，且 valence 和 arousal 均为有限数值。静态行按 music_id 对齐，动态行按 music_id
+    与 frame_time 对齐，并可选 timestamp_tolerance_sec。未提供基准分数或测试结果。
+  brief: normalization/mer_jsonl v1 解析 JSONL、校验行与有限数值，并按键及时间戳容差完成对齐。scoring/mer_regression
+    v1 分别计算 valence 和 arousal 的所选指标，以两者均值作为主分数，并为动态路由提供歌曲级聚合。
+pipeline_brief: normalization/mer_jsonl v1 parses JSONL, validates rows and finite
+  values, and aligns keys with timestamp-tolerance validation. scoring/mer_regression
+  v1 computes the selected metric independently for valence and arousal, uses their
+  mean as the primary score, and adds song-level aggregation for dynamic routes.
+id: support-208eae468b078113
+revision: 1
+supersedes: null
+status: supported
+published_at: '2026-12-02'
+support:
+  tasks:
+  - mer
+  metrics:
+  - ccc
+  - dynamic_ccc
+  - dynamic_mae
+  - dynamic_pcc
+  - dynamic_r2
+  - dynamic_rmse
+  - mae
+  - pcc
+  - r2
+  - rmse
+  pipeline_ids:
+  - mer.any.ccc.mer_jsonl_v1.mer_regression_v1
+  - mer.any.dynamic_ccc.mer_jsonl_v1.mer_regression_v1
+  - mer.any.dynamic_mae.mer_jsonl_v1.mer_regression_v1
+  - mer.any.dynamic_pcc.mer_jsonl_v1.mer_regression_v1
+  - mer.any.dynamic_r2.mer_jsonl_v1.mer_regression_v1
+  - mer.any.dynamic_rmse.mer_jsonl_v1.mer_regression_v1
+  - mer.any.mae.mer_jsonl_v1.mer_regression_v1
+  - mer.any.pcc.mer_jsonl_v1.mer_regression_v1
+  - mer.any.r2.mer_jsonl_v1.mer_regression_v1
+  - mer.any.rmse.mer_jsonl_v1.mer_regression_v1
+chain:
+- task: mer
+  language: n/a
+  metric: ccc
+  pipeline_id: mer.any.ccc.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: dynamic_ccc
+  pipeline_id: mer.any.dynamic_ccc.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: dynamic_mae
+  pipeline_id: mer.any.dynamic_mae.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: dynamic_pcc
+  pipeline_id: mer.any.dynamic_pcc.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: dynamic_r2
+  pipeline_id: mer.any.dynamic_r2.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: dynamic_rmse
+  pipeline_id: mer.any.dynamic_rmse.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: mae
+  pipeline_id: mer.any.mae.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: pcc
+  pipeline_id: mer.any.pcc.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: r2
+  pipeline_id: mer.any.r2.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+- task: mer
+  language: n/a
+  metric: rmse
+  pipeline_id: mer.any.rmse.mer_jsonl_v1.mer_regression_v1
+  nodes:
+  - id: normalization/mer_jsonl
+    version: v1
+  - id: scoring/mer_regression
+    version: v1
+links:
+  docs:
+  - docs/tasks/mer.md
+  catalog: docs/pipeline_catalog.jsonl
+  source_change: https://github.com/PigeonDan1/sure-evaluation/commit/7fec2995bb95664669d5fa0eaef0d99b9b8656e3
+  related_changes: []
+  tests: []
+evidence:
+  source_commit: 7fec2995bb95664669d5fa0eaef0d99b9b8656e3
+  source_files:
+  - docs/pipeline_catalog.jsonl
+  - docs/tasks/mer.md
+  - src/sure_eval/evaluation/nodes/normalization/mer_jsonl/manifest.yaml
+  - src/sure_eval/evaluation/nodes/scoring/mer_regression/manifest.yaml
+  - src/sure_eval/evaluation/tasks/mer/manifest.yaml
+  - src/sure_eval/evaluation/tasks/mer/routes.yaml
+  file_digests:
+    docs/pipeline_catalog.jsonl: d7c1b138fdeddeb780d73767bd2a95af7b49f2d1d2bf2085ec59979017d2c3ae
+    src/sure_eval/evaluation/tasks/mer/manifest.yaml: eac2b18c5f95d9baf6e8e55a4401221ba18a99ddb1fce0c4428852b50f02d33a
+    src/sure_eval/evaluation/tasks/mer/routes.yaml: 628f01bec9e566af96d953c6ead6157248174a762c5f8c700ebf183c0ea6eb0a
+    src/sure_eval/evaluation/nodes/normalization/mer_jsonl/manifest.yaml: e2e0f9241037c9c6271ea42126732c19f861a7f8aae944299ecd2487ea37f46f
+    src/sure_eval/evaluation/nodes/scoring/mer_regression/manifest.yaml: ed1c692774551194d7403024caea10318e2e9b0156ded66982786822012eb3ca
+    docs/tasks/mer.md: d80e71b9bfc6f788298e27d648483b5e727274b5fe8bd99a91dabd09e888fe95
+  model: k3.1-pro
+  prompt_version: news_v1
+  copy_origin: model
+  test_result: Not run by news-agent; see source tests and commit checks.

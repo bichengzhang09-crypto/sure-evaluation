@@ -1,0 +1,101 @@
+title: SURE adds EAR-1 v2 scoring routes
+summary: SA-ASR (zh) cpcer and SD der now default to organizer scorer ear1-openbench-row-order-v2.
+  SA-ASR v2 accepts untimed STM, validates optional exclude intervals, retains all
+  transcript rows in file order, and joins speaker text by that order. SD retains
+  EAR-1 pooled DER with collar 0, overlap scoring, and per-session UEM. Both require
+  hyp, ref, and sessions inputs; v1 pipelines remain selectable for legacy reproduction.
+limitations: cpcer is not comparable with cpwer. EAR-1 der is not comparable with
+  sd.any.der.meeteval_v1, which averages sessions with a 0.25 s collar. SA-ASR needs
+  an ESR-ON submission ZIP, per-session reference STM directory, and sessions.json;
+  SD needs an ESD-ON ZIP containing submission.rttm, reference RTTM, and sessions.json,
+  with optional empty_sessions.txt. Track must be D1 or R1. The builtin backend uses
+  SciPy; optional agwer requires organizer requirements-scoring-fast.txt.
+zh:
+  title: SURE 新增 EAR-1 v2 评分流水线
+  summary: SA-ASR（zh）的 cpcer 与 SD 的 der 现默认使用组织方评分器 ear1-openbench-row-order-v2。SA-ASR
+    v2 支持无时间戳 STM，校验可选 exclude 区间，按文件顺序保留全部转写行，并按该顺序拼接说话人文本。SD 保留 EAR-1 的跨会话汇总 DER：collar
+    0、计入重叠，并支持逐会话 UEM。两者均需 hyp、ref 和 sessions 输入；仍可显式选择 v1 流水线复现旧结果。
+  limitations: cpcer 与 cpwer 不可比较。EAR-1 der 与 sd.any.der.meeteval_v1 不可比较，后者采用 0.25
+    秒 collar 并计算会话均值。SA-ASR 需要 ESR-ON 提交 ZIP、逐会话参考 STM 目录及 sessions.json；SD 需要含 submission.rttm
+    的 ESD-ON ZIP、参考 RTTM 及 sessions.json，可选 empty_sessions.txt。track 必须为 D1 或 R1。builtin
+    后端使用 SciPy；可选 agwer 需要组织方的 requirements-scoring-fast.txt。
+  brief: SA-ASR：conversion/sa_asr__ear1_submission v2 → normalization/ear1_norm v2
+    → scoring/ear1_scorer v2 → 汇总 cpcer。SD：conversion/sd__ear1_submission v1 → scoring/ear1_scorer
+    v2 → 汇总 der。
+pipeline_brief: 'SA-ASR: conversion/sa_asr__ear1_submission v2 → normalization/ear1_norm
+  v2 → scoring/ear1_scorer v2 → pooled cpcer. SD: conversion/sd__ear1_submission v1
+  → scoring/ear1_scorer v2 → pooled der.'
+id: support-62688e378bf9e4cf
+revision: 1
+supersedes: null
+status: supported
+published_at: '2026-12-02'
+support:
+  tasks:
+  - sa_asr
+  - sd
+  metrics:
+  - cpcer
+  - der
+  pipeline_ids:
+  - sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v2.ear1_norm_v2.ear1_scorer_v2
+  - sd.any.der.conversion_sd_ear1_submission_v1.ear1_scorer_v2
+chain:
+- task: sa_asr
+  language: zh
+  metric: cpcer
+  pipeline_id: sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v2.ear1_norm_v2.ear1_scorer_v2
+  nodes:
+  - id: conversion/sa_asr__ear1_submission
+    version: v1
+  - id: normalization/ear1_norm
+    version: v1
+  - id: scoring/ear1_scorer
+    version: v1
+- task: sd
+  language: n/a
+  metric: der
+  pipeline_id: sd.any.der.conversion_sd_ear1_submission_v1.ear1_scorer_v2
+  nodes:
+  - id: conversion/sd__ear1_submission
+    version: v1
+  - id: scoring/ear1_scorer
+    version: v1
+links:
+  docs:
+  - docs/tasks/sa_asr.md
+  - docs/tasks/sd.md
+  catalog: docs/pipeline_catalog.jsonl
+  source_change: https://github.com/PigeonDan1/sure-evaluation/commit/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7
+  related_changes: []
+  tests: []
+evidence:
+  source_commit: c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7
+  source_files:
+  - docs/pipeline_catalog.jsonl
+  - docs/tasks/sa_asr.md
+  - docs/tasks/sd.md
+  - src/sure_eval/evaluation/conversion/sa_asr__ear1_submission/manifest.yaml
+  - src/sure_eval/evaluation/conversion/sd__ear1_submission/manifest.yaml
+  - src/sure_eval/evaluation/nodes/normalization/ear1_norm/manifest.yaml
+  - src/sure_eval/evaluation/nodes/scoring/ear1_scorer/manifest.yaml
+  - src/sure_eval/evaluation/tasks/sa_asr/manifest.yaml
+  - src/sure_eval/evaluation/tasks/sa_asr/routes.yaml
+  - src/sure_eval/evaluation/tasks/sd/manifest.yaml
+  - src/sure_eval/evaluation/tasks/sd/routes.yaml
+  file_digests:
+    docs/pipeline_catalog.jsonl: c8810e6e846dc2224e4e69909e724451fda36237654a2551fa8ee4f9560d7654
+    src/sure_eval/evaluation/tasks/sa_asr/manifest.yaml: b5e29f5db60b877f0e93df249e66b5fab297eaf1cc4483cf4345e40d41fff142
+    src/sure_eval/evaluation/tasks/sa_asr/routes.yaml: 3f68240f696ef8b58a4d8dca0d274c449fbb667d11ae02de87822df4332d3cd2
+    src/sure_eval/evaluation/conversion/sa_asr__ear1_submission/manifest.yaml: 5d5fba86b919d2ca6c2f7809e01eb7a034a477f1f5cd0ce3a9392957d62bd3a6
+    src/sure_eval/evaluation/nodes/normalization/ear1_norm/manifest.yaml: 382719fc16b792524885200eae5d642dd55199c2f1c45c7ffa1336b17d729e46
+    src/sure_eval/evaluation/nodes/scoring/ear1_scorer/manifest.yaml: 5ade56be8d7b9b06fadb1bb886e4d2eaa58d0ea0956ca244cc532c24e6b0f9f8
+    docs/tasks/sa_asr.md: 4eee7f4045f4afcd421ad969cb7b33660e6c842a09ea4efa12922f718fe3bf7f
+    src/sure_eval/evaluation/tasks/sd/manifest.yaml: 3a06f8301f9945215a4207855fc685bc7d960ba6973dc296c3d5f5e509cfdbc2
+    src/sure_eval/evaluation/tasks/sd/routes.yaml: 468a58b3a336c1b5138ccffecd2316eeecbf984645dcee1dbadb436f1d3df97c
+    src/sure_eval/evaluation/conversion/sd__ear1_submission/manifest.yaml: 95094adcf09ef4c5682ea739f7fee8371830286ea00c75d0ee45e2ff3e4c3433
+    docs/tasks/sd.md: 74bd260df2878cd09e0c14fe9f38f4411476d8ab09167bbda437bf0c274d8990
+  model: k3.1-pro
+  prompt_version: news_v1
+  copy_origin: model
+  test_result: Not run by news-agent; see source tests and commit checks.

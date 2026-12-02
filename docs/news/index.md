@@ -8,6 +8,230 @@ New evaluation capabilities, their exact pipelines, and the source behind each u
 
 [Visual release notes](index.html) · [Latest updates](latest.md)
 
+<a id="support-d7a66b2200763ef8"></a>
+
+### EAR-1 v2 scoring for SD and Mandarin SA-ASR
+
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
+
+Adds v2 EAR-1 routes using ear1-openbench-row-order-v2 for SD der and Mandarin SA-ASR cpcer. Both require hyp, ref and organizer sessions.json; SA-ASR v2 accepts untimed STM, preserves file order and strips reference asterisks after NFKC.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **SD** | **DER** | Submission conversion → EAR-1 scorer → `report.json` |
+| **SA-ASR / zh** | **cpCER** | Submission conversion → EAR-1 normalization → EAR-1 scorer → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**SD / DER**
+
+```text
+sd.any.der.conversion_sd_ear1_submission_v1.ear1_scorer_v1
+```
+
+`conversion/sd__ear1_submission` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+**SA-ASR / cpCER**
+
+```text
+sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v1.ear1_norm_v1.ear1_scorer_v1
+```
+
+`conversion/sa_asr__ear1_submission` (v1) → `normalization/ear1_norm` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> Neither EAR-1 route is a task default. Select v1 explicitly for legacy scoring. EAR-1 der is not comparable with MeetEval der, and cpcer is not comparable with cpwer.
+
+[Full announcement](../../docs/news/index.md#support-d7a66b2200763ef8) · Task docs: [sa_asr](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sa_asr.md) · [sd](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sd.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
+
+Revision 3 of [ear-1-scoring](index.md#ear-1-scoring).
+
+---
+
+<a id="support-62688e378bf9e4cf"></a>
+
+### SURE adds EAR-1 v2 scoring routes
+
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
+
+SA-ASR (zh) cpcer and SD der now default to organizer scorer ear1-openbench-row-order-v2. SA-ASR v2 accepts untimed STM, validates optional exclude intervals, retains all transcript rows in file order, and joins speaker text by that order. SD retains EAR-1 pooled DER with collar 0, overlap scoring, and per-session UEM. Both require hyp, ref, and sessions inputs; v1 pipelines remain selectable for legacy reproduction.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **SA-ASR / zh** | **cpCER** | Submission conversion → EAR-1 normalization → EAR-1 scorer → `report.json` |
+| **SD** | **DER** | Submission conversion → EAR-1 scorer → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**SA-ASR / cpCER**
+
+```text
+sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v2.ear1_norm_v2.ear1_scorer_v2
+```
+
+`conversion/sa_asr__ear1_submission` (v1) → `normalization/ear1_norm` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+**SD / DER**
+
+```text
+sd.any.der.conversion_sd_ear1_submission_v1.ear1_scorer_v2
+```
+
+`conversion/sd__ear1_submission` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> cpcer is not comparable with cpwer. EAR-1 der is not comparable with sd.any.der.meeteval\_v1, which averages sessions with a 0.25 s collar. SA-ASR needs an ESR-ON submission ZIP, per-session reference STM directory, and sessions.json; SD needs an ESD-ON ZIP containing submission.rttm, reference RTTM, and sessions.json, with optional empty\_sessions.txt. Track must be D1 or R1. The builtin backend uses SciPy; optional agwer requires organizer requirements-scoring-fast.txt.
+
+[Full announcement](../../docs/news/index.md#support-62688e378bf9e4cf) · Task docs: [sa_asr](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sa_asr.md) · [sd](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sd.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
+
+---
+
+<a id="support-208eae468b078113"></a>
+
+### SURE adds MER static and dynamic regression pipelines
+
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
+
+SURE now evaluates Music Emotion Recognition (MER) valence and arousal predictions on static clips and 0.5-second dynamic time series. It supports rmse (default), mae, pcc, r2, ccc and their dynamic\_\* variants through sure-eval. Both reference\_jsonl and sample\_output are required; dynamic routes also report micro and macro\_song breakdowns.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **MER** | **ccc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_ccc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_mae** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_pcc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_r2** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_rmse** | mer jsonl → mer regression → `report.json` |
+| **MER** | **mae** | mer jsonl → mer regression → `report.json` |
+| **MER** | **pcc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **r2** | mer jsonl → mer regression → `report.json` |
+| **MER** | **rmse** | mer jsonl → mer regression → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**MER / ccc**
+
+```text
+mer.any.ccc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_ccc**
+
+```text
+mer.any.dynamic_ccc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_mae**
+
+```text
+mer.any.dynamic_mae.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_pcc**
+
+```text
+mer.any.dynamic_pcc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_r2**
+
+```text
+mer.any.dynamic_r2.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_rmse**
+
+```text
+mer.any.dynamic_rmse.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / mae**
+
+```text
+mer.any.mae.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / pcc**
+
+```text
+mer.any.pcc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / r2**
+
+```text
+mer.any.r2.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / rmse**
+
+```text
+mer.any.rmse.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> Inputs must be JSONL with finite numeric valence and arousal values. Static rows align by music\_id; dynamic rows align by music\_id and frame\_time, with timestamp\_tolerance\_sec supported as an option. No benchmark scores or test outcomes are reported.
+
+[Full announcement](../../docs/news/index.md#support-208eae468b078113) · Task docs: [mer](https://github.com/PigeonDan1/sure-evaluation/blob/7fec2995bb95664669d5fa0eaef0d99b9b8656e3/docs/tasks/mer.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/7fec2995bb95664669d5fa0eaef0d99b9b8656e3/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/7fec2995bb95664669d5fa0eaef0d99b9b8656e3)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
+
+---
+
 <a id="ear-1-scoring"></a>
 
 ### EAR-1 challenge scoring

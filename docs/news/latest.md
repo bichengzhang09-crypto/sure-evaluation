@@ -8,13 +8,13 @@ New evaluation capabilities, their exact pipelines, and the source behind each u
 
 [Visual release notes](index.html) · [Latest updates](latest.md)
 
-<a id="ear-1-scoring"></a>
+<a id="support-d7a66b2200763ef8"></a>
 
-### EAR-1 challenge scoring
+### EAR-1 v2 scoring for SD and Mandarin SA-ASR
 
-<kbd>Supported</kbd> &nbsp; 18 Nov 2026
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
 
-Score diarization with DER and Mandarin speaker-attributed ASR with cpCER.
+Adds v2 EAR-1 routes using ear1-openbench-row-order-v2 for SD der and Mandarin SA-ASR cpcer. Both require hyp, ref and organizer sessions.json; SA-ASR v2 accepts untimed STM, preserves file order and strips reference asterisks after NFKC.
 
 | Task | Metric | Evaluation path |
 | :--- | :--- | :--- |
@@ -44,9 +44,9 @@ sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v1.ear1_norm_v1.ear1_scorer_v1
 
 > **Before you run**
 >
-> Use the organizer scorer with SciPy and supply sessions.json with a D1 or R1 track.
+> Neither EAR-1 route is a task default. Select v1 explicitly for legacy scoring. EAR-1 der is not comparable with MeetEval der, and cpcer is not comparable with cpwer.
 
-[Full announcement](../../docs/news/index.md#ear-1-scoring) · Task docs: [sa_asr](https://github.com/PigeonDan1/sure-evaluation/blob/c1bc96cf865baef07e37f702a8286d3a6c68a5a2/docs/tasks/sa_asr.md) · [sd](https://github.com/PigeonDan1/sure-evaluation/blob/c1bc96cf865baef07e37f702a8286d3a6c68a5a2/docs/tasks/sd.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/c1bc96cf865baef07e37f702a8286d3a6c68a5a2/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/c1bc96cf865baef07e37f702a8286d3a6c68a5a2)
+[Full announcement](../../docs/news/index.md#support-d7a66b2200763ef8) · Task docs: [sa_asr](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sa_asr.md) · [sd](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sd.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7)
 
 <details>
 <summary>Source &amp; validation</summary>
@@ -56,7 +56,179 @@ Not run by news-agent; see source tests and commit checks.
 </details>
 
 
-Revision 2 of [ear-1](index.md#ear-1).
+Revision 3 of [ear-1-scoring](index.md#ear-1-scoring).
+
+---
+
+<a id="support-62688e378bf9e4cf"></a>
+
+### SURE adds EAR-1 v2 scoring routes
+
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
+
+SA-ASR (zh) cpcer and SD der now default to organizer scorer ear1-openbench-row-order-v2. SA-ASR v2 accepts untimed STM, validates optional exclude intervals, retains all transcript rows in file order, and joins speaker text by that order. SD retains EAR-1 pooled DER with collar 0, overlap scoring, and per-session UEM. Both require hyp, ref, and sessions inputs; v1 pipelines remain selectable for legacy reproduction.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **SA-ASR / zh** | **cpCER** | Submission conversion → EAR-1 normalization → EAR-1 scorer → `report.json` |
+| **SD** | **DER** | Submission conversion → EAR-1 scorer → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**SA-ASR / cpCER**
+
+```text
+sa_asr.zh.cpcer.conversion_sa_asr_ear1_submission_v2.ear1_norm_v2.ear1_scorer_v2
+```
+
+`conversion/sa_asr__ear1_submission` (v1) → `normalization/ear1_norm` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+**SD / DER**
+
+```text
+sd.any.der.conversion_sd_ear1_submission_v1.ear1_scorer_v2
+```
+
+`conversion/sd__ear1_submission` (v1) → `scoring/ear1_scorer` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> cpcer is not comparable with cpwer. EAR-1 der is not comparable with sd.any.der.meeteval\_v1, which averages sessions with a 0.25 s collar. SA-ASR needs an ESR-ON submission ZIP, per-session reference STM directory, and sessions.json; SD needs an ESD-ON ZIP containing submission.rttm, reference RTTM, and sessions.json, with optional empty\_sessions.txt. Track must be D1 or R1. The builtin backend uses SciPy; optional agwer requires organizer requirements-scoring-fast.txt.
+
+[Full announcement](../../docs/news/index.md#support-62688e378bf9e4cf) · Task docs: [sa_asr](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sa_asr.md) · [sd](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/tasks/sd.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/c0bbbe5fb3361623d81cdc58b9d50816cfbb6fd7)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
+
+---
+
+<a id="support-208eae468b078113"></a>
+
+### SURE adds MER static and dynamic regression pipelines
+
+<kbd>Supported</kbd> &nbsp; 02 Dec 2026
+
+SURE now evaluates Music Emotion Recognition (MER) valence and arousal predictions on static clips and 0.5-second dynamic time series. It supports rmse (default), mae, pcc, r2, ccc and their dynamic\_\* variants through sure-eval. Both reference\_jsonl and sample\_output are required; dynamic routes also report micro and macro\_song breakdowns.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **MER** | **ccc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_ccc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_mae** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_pcc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_r2** | mer jsonl → mer regression → `report.json` |
+| **MER** | **dynamic\_rmse** | mer jsonl → mer regression → `report.json` |
+| **MER** | **mae** | mer jsonl → mer regression → `report.json` |
+| **MER** | **pcc** | mer jsonl → mer regression → `report.json` |
+| **MER** | **r2** | mer jsonl → mer regression → `report.json` |
+| **MER** | **rmse** | mer jsonl → mer regression → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**MER / ccc**
+
+```text
+mer.any.ccc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_ccc**
+
+```text
+mer.any.dynamic_ccc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_mae**
+
+```text
+mer.any.dynamic_mae.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_pcc**
+
+```text
+mer.any.dynamic_pcc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_r2**
+
+```text
+mer.any.dynamic_r2.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / dynamic\_rmse**
+
+```text
+mer.any.dynamic_rmse.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / mae**
+
+```text
+mer.any.mae.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / pcc**
+
+```text
+mer.any.pcc.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / r2**
+
+```text
+mer.any.r2.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+**MER / rmse**
+
+```text
+mer.any.rmse.mer_jsonl_v1.mer_regression_v1
+```
+
+`normalization/mer_jsonl` (v1) → `scoring/mer_regression` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> Inputs must be JSONL with finite numeric valence and arousal values. Static rows align by music\_id; dynamic rows align by music\_id and frame\_time, with timestamp\_tolerance\_sec supported as an option. No benchmark scores or test outcomes are reported.
+
+[Full announcement](../../docs/news/index.md#support-208eae468b078113) · Task docs: [mer](https://github.com/PigeonDan1/sure-evaluation/blob/7fec2995bb95664669d5fa0eaef0d99b9b8656e3/docs/tasks/mer.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/7fec2995bb95664669d5fa0eaef0d99b9b8656e3/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/7fec2995bb95664669d5fa0eaef0d99b9b8656e3)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
 
 ---
 
@@ -158,313 +330,6 @@ slu.any.llm_judge.llm_judge_v1
 > Provide text answers, prompts, a rubric and a configured judge. Scores depend on the rubric.
 
 [Full announcement](../../docs/news/index.md#slu-judge) · Task docs: [slu](https://github.com/PigeonDan1/sure-evaluation/blob/137fbcc8b89b8c96ca10e641d409808c22165435/docs/tasks/slu.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/137fbcc8b89b8c96ca10e641d409808c22165435/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/137fbcc8b89b8c96ca10e641d409808c22165435)
-
-<details>
-<summary>Source &amp; validation</summary>
-
-Not run by news-agent; see source tests and commit checks.
-
-</details>
-
-
----
-
-<a id="etc-bench"></a>
-
-### ETC-Bench transcript scoring
-
-<kbd>Supported</kbd> &nbsp; 09 Nov 2026
-
-Normalize equivalent written forms on both sides of an ASR comparison in 12 languages.
-
-| Task | Metric | Evaluation path |
-| :--- | :--- | :--- |
-| **ASR / ar** | **cer** | etc canonicalization → wenet cer → `report.json` |
-| **ASR / bn** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / de** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / en** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / fa** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / fr** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / hi** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / id** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / ja** | **cer** | etc canonicalization → wenet cer → `report.json` |
-| **ASR / ru** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / vi** | **wer** | etc canonicalization → wenet wer → `report.json` |
-| **ASR / zh** | **cer** | etc canonicalization → wenet cer → `report.json` |
-
-<details>
-<summary>Exact pipeline IDs &amp; versioned nodes</summary>
-
-**ASR / cer**
-
-```text
-asr.ar.cer.etc_canonicalization_ar_v1.wenet_cer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_cer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.bn.wer.etc_canonicalization_bn_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.de.wer.etc_canonicalization_de_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.en.wer.etc_canonicalization_en_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.fa.wer.etc_canonicalization_fa_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.fr.wer.etc_canonicalization_fr_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.hi.wer.etc_canonicalization_hi_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.id.wer.etc_canonicalization_id_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / cer**
-
-```text
-asr.ja.cer.etc_canonicalization_ja_v1.wenet_cer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_cer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.ru.wer.etc_canonicalization_ru_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / wer**
-
-```text
-asr.vi.wer.etc_canonicalization_vi_v1.wenet_wer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_wer` (v1) → `report.json`
-
-**ASR / cer**
-
-```text
-asr.zh.cer.etc_canonicalization_zh_v1.wenet_cer_v1
-```
-
-`normalization/etc_canonicalization` (v1) → `scoring/wenet_cer` (v1) → `report.json`
-
-</details>
-
-> **Before you run**
->
-> Supply the ETC checkpoint. Arabic, Japanese and Chinese use CER. The other nine language routes use WER.
-
-[Full announcement](../../docs/news/index.md#etc-bench) · Task docs: [asr](https://github.com/PigeonDan1/sure-evaluation/blob/abfdd68801cce39e28a27ccfb9335deee091a27f/docs/tasks/asr.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/abfdd68801cce39e28a27ccfb9335deee091a27f/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/abfdd68801cce39e28a27ccfb9335deee091a27f)
-
-<details>
-<summary>Source &amp; validation</summary>
-
-Not run by news-agent; see source tests and commit checks.
-
-</details>
-
-
----
-
-<a id="openbench-se"></a>
-
-### OpenBench speech enhancement
-
-<kbd>Supported</kbd> &nbsp; 02 Nov 2026
-
-Score intelligibility, spectral distortion and predicted speech quality with opt-in metrics.
-
-| Task | Metric | Evaluation path |
-| :--- | :--- | :--- |
-| **SE** | **estoi** | estoi → `report.json` |
-| **SE** | **lsd** | lsd → `report.json` |
-| **SE** | **lps** | lps → `report.json` |
-| **SE** | **dnsmos\_p808** | dnsmos p808 → `report.json` |
-| **SE** | **dnsmos\_sig** | dnsmos sig → `report.json` |
-| **SE** | **dnsmos\_bak** | dnsmos bak → `report.json` |
-| **SE** | **nsrmr** | nsrmr → `report.json` |
-| **SE** | **squim\_stoi** | squim stoi → `report.json` |
-| **SE** | **squim\_pesq** | squim pesq → `report.json` |
-| **SE** | **squim\_si\_sdr** | squim si sdr → `report.json` |
-| **SE** | **nisqa\_mos** | nisqa mos → `report.json` |
-| **SE** | **nisqa\_noi** | nisqa noi → `report.json` |
-| **SE** | **nisqa\_dis** | nisqa dis → `report.json` |
-| **SE** | **nisqa\_col** | nisqa col → `report.json` |
-| **SE** | **nisqa\_loud** | nisqa loud → `report.json` |
-
-<details>
-<summary>Exact pipeline IDs &amp; versioned nodes</summary>
-
-**SE / estoi**
-
-```text
-se.any.estoi.estoi_v1
-```
-
-`scoring/estoi` (v1) → `report.json`
-
-**SE / lsd**
-
-```text
-se.any.lsd.lsd_v1
-```
-
-`scoring/lsd` (v1) → `report.json`
-
-**SE / lps**
-
-```text
-se.any.lps.lps_v1
-```
-
-`scoring/lps` (v1) → `report.json`
-
-**SE / dnsmos\_p808**
-
-```text
-se.any.dnsmos_p808.dnsmos_p808_v1
-```
-
-`scoring/dnsmos_p808` (v1) → `report.json`
-
-**SE / dnsmos\_sig**
-
-```text
-se.any.dnsmos_sig.dnsmos_sig_v1
-```
-
-`scoring/dnsmos_sig` (v1) → `report.json`
-
-**SE / dnsmos\_bak**
-
-```text
-se.any.dnsmos_bak.dnsmos_bak_v1
-```
-
-`scoring/dnsmos_bak` (v1) → `report.json`
-
-**SE / nsrmr**
-
-```text
-se.any.nsrmr.nsrmr_v1
-```
-
-`scoring/nsrmr` (v1) → `report.json`
-
-**SE / squim\_stoi**
-
-```text
-se.any.squim_stoi.squim_stoi_v1
-```
-
-`scoring/squim_stoi` (v1) → `report.json`
-
-**SE / squim\_pesq**
-
-```text
-se.any.squim_pesq.squim_pesq_v1
-```
-
-`scoring/squim_pesq` (v1) → `report.json`
-
-**SE / squim\_si\_sdr**
-
-```text
-se.any.squim_si_sdr.squim_si_sdr_v1
-```
-
-`scoring/squim_si_sdr` (v1) → `report.json`
-
-**SE / nisqa\_mos**
-
-```text
-se.any.nisqa_mos.nisqa_mos_v1
-```
-
-`scoring/nisqa_mos` (v1) → `report.json`
-
-**SE / nisqa\_noi**
-
-```text
-se.any.nisqa_noi.nisqa_noi_v1
-```
-
-`scoring/nisqa_noi` (v1) → `report.json`
-
-**SE / nisqa\_dis**
-
-```text
-se.any.nisqa_dis.nisqa_dis_v1
-```
-
-`scoring/nisqa_dis` (v1) → `report.json`
-
-**SE / nisqa\_col**
-
-```text
-se.any.nisqa_col.nisqa_col_v1
-```
-
-`scoring/nisqa_col` (v1) → `report.json`
-
-**SE / nisqa\_loud**
-
-```text
-se.any.nisqa_loud.nisqa_loud_v1
-```
-
-`scoring/nisqa_loud` (v1) → `report.json`
-
-</details>
-
-> **Before you run**
->
-> Reference-based metrics require aligned clean audio. Learned quality estimates depend on the selected model.
-
-[Full announcement](../../docs/news/index.md#openbench-se) · Task docs: [se](https://github.com/PigeonDan1/sure-evaluation/blob/204ffe814fa7b0797e8471d80916339d1dfd0690/docs/tasks/se.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/204ffe814fa7b0797e8471d80916339d1dfd0690/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/204ffe814fa7b0797e8471d80916339d1dfd0690)
 
 <details>
 <summary>Source &amp; validation</summary>

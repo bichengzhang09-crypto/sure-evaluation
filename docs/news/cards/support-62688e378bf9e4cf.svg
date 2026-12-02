@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280" role="img" aria-labelledby="title desc">
+<title id="title">SURE adds EAR-1 v2 scoring routes</title>
+<desc id="desc">SA-ASR (zh) cpcer and SD der now default to organizer scorer ear1-openbench-row-order-v2. SA-ASR v2 accepts untimed STM, validates optional exclude intervals, retains all transcript rows in file order, and joins speaker text by that order. SD retains EAR-1 pooled DER with collar 0, overlap scoring, and per-session UEM. Both require hyp, ref, and sessions inputs; v1 pipelines remain selectable for legacy reproduction.</desc>
+<rect x="1" y="1" width="758" height="278" rx="14" fill="#ffffff" stroke="#d4d9df" stroke-width="2"/>
+<rect x="24" y="0" width="72" height="4" rx="2" fill="#111827"/>
+<g font-family="Arial, Helvetica, sans-serif">
+  <text x="28" y="31" fill="#68717d" font-size="11" font-weight="700" letter-spacing="2">RECENT SUPPORT</text>
+  <text x="732" y="31" text-anchor="end" fill="#68717d" font-size="11">02 Dec 2026</text>
+  <text x="28" y="77" fill="#111827" font-family="Georgia,Times New Roman,serif" font-size="29" font-weight="700">SURE adds EAR-1 v2 scoring routes</text>
+  <text x="28" y="126" fill="#3f4752" font-family="Arial,sans-serif" font-size="14" font-weight="400">SA-ASR (zh) cpcer and SD der now default to organizer scorer ear1-openbench-row-order-v2.</text><text x="28" y="146" fill="#3f4752" font-family="Arial,sans-serif" font-size="14" font-weight="400">SA-ASR v2 accepts untimed STM, validates optional exclude intervals, retains all transcript…</text>
+  <line x1="28" y1="168" x2="732" y2="168" stroke="#e1e5e9"/>
+  <text x="28" y="193" fill="#68717d" font-size="10" font-weight="700" letter-spacing="1.4">METRICS</text>
+  <text x="112" y="193" fill="#111827" font-size="13" font-weight="700">cpCER · DER</text>
+  <text x="28" y="217" fill="#68717d" font-size="10" font-weight="700" letter-spacing="1.4">PIPELINE</text>
+  <text x="112" y="217" fill="#111827" font-family="Arial,sans-serif" font-size="12" font-weight="600">SA-ASR: conversion/sa_asr__ear1_submission v2 → normalization/ear1_norm v2 → scoring/ear1_scorer</text><text x="112" y="234" fill="#111827" font-family="Arial,sans-serif" font-size="12" font-weight="600">v2 → pooled cpcer. SD: conversion/sd__ear1_submission v1 → scoring/ear1_scorer v2 → pooled der.</text>
+  <text x="28" y="264" fill="#68717d" font-size="10">SA-ASR · SD · 02 routes</text>
+  <text x="732" y="264" text-anchor="end" fill="#111827" font-size="11" font-weight="700">PR #59 ↗</text>
+</g>
+</svg>

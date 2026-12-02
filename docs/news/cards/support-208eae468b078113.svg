@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280" role="img" aria-labelledby="title desc">
+<title id="title">SURE adds MER static and dynamic regression pipelines</title>
+<desc id="desc">SURE now evaluates Music Emotion Recognition (MER) valence and arousal predictions on static clips and 0.5-second dynamic time series. It supports rmse (default), mae, pcc, r2, ccc and their dynamic_* variants through sure-eval. Both reference_jsonl and sample_output are required; dynamic routes also report micro and macro_song breakdowns.</desc>
+<rect x="1" y="1" width="758" height="278" rx="14" fill="#ffffff" stroke="#d4d9df" stroke-width="2"/>
+<rect x="24" y="0" width="72" height="4" rx="2" fill="#111827"/>
+<g font-family="Arial, Helvetica, sans-serif">
+  <text x="28" y="31" fill="#68717d" font-size="11" font-weight="700" letter-spacing="2">RECENT SUPPORT</text>
+  <text x="732" y="31" text-anchor="end" fill="#68717d" font-size="11">02 Dec 2026</text>
+  <text x="28" y="77" fill="#111827" font-family="Georgia,Times New Roman,serif" font-size="29" font-weight="700">SURE adds MER static and dynamic regression</text><text x="28" y="108" fill="#111827" font-family="Georgia,Times New Roman,serif" font-size="29" font-weight="700">pipelines</text>
+  <text x="28" y="144" fill="#3f4752" font-family="Arial,sans-serif" font-size="14" font-weight="400">SURE now evaluates Music Emotion Recognition (MER) valence and arousal predictions on static</text><text x="28" y="164" fill="#3f4752" font-family="Arial,sans-serif" font-size="14" font-weight="400">clips and 0.5-second dynamic time series. It supports rmse (default), mae, pcc, r2, ccc and…</text>
+  <line x1="28" y1="168" x2="732" y2="168" stroke="#e1e5e9"/>
+  <text x="28" y="193" fill="#68717d" font-size="10" font-weight="700" letter-spacing="1.4">METRICS</text>
+  <text x="112" y="193" fill="#111827" font-size="13" font-weight="700">CCC · DYNAMIC_CCC · DYNAMIC_MAE · DYNAMIC_PCC · +6 more</text>
+  <text x="28" y="217" fill="#68717d" font-size="10" font-weight="700" letter-spacing="1.4">PIPELINE</text>
+  <text x="112" y="217" fill="#111827" font-family="Arial,sans-serif" font-size="12" font-weight="600">normalization/mer_jsonl v1 parses JSONL, validates rows and finite values, and aligns keys with</text><text x="112" y="234" fill="#111827" font-family="Arial,sans-serif" font-size="12" font-weight="600">timestamp-tolerance validation. scoring/mer_regression v1 computes the selected metric…</text>
+  <text x="28" y="264" fill="#68717d" font-size="10">MER · 10 routes</text>
+  <text x="732" y="264" text-anchor="end" fill="#111827" font-size="11" font-weight="700">PR #52 ↗</text>
+</g>
+</svg>
