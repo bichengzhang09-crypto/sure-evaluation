@@ -1,0 +1,62 @@
+title: 'SURE: Streaming ASR rtf Pipeline'
+summary: Adds asr.en.rtf.streaming_rtf_v1 for English ASR, using scoring/streaming_rtf
+  v1 to calculate streaming rtf from a required timing_jsonl sidecar. rtf_avg is duration-weighted,
+  using model compute time and audio duration derived from audio_samples at 16 kHz.
+limitations: Runs mixing chunk sizes, feed sizes, or thread counts are rejected. rtf_chunk_p99
+  is the real-time criterion; rtf_avg below 1.0 does not prove the model keeps up.
+  Tail padding counts toward compute time but not audio duration.
+zh:
+  title: SURE：流式 ASR rtf 流水线
+  summary: 新增英文 ASR 流水线 asr.en.rtf.streaming_rtf_v1，通过 scoring/streaming_rtf v1 根据必需的
+    timing_jsonl 边车文件计算流式 rtf。rtf_avg 采用时长加权，以模型计算时间为分子，并根据 16 kHz 的 audio_samples
+    得出音频时长。
+  limitations: 混用不同块大小、馈送大小或线程数的运行会被拒绝。实时判定指标为 rtf_chunk_p99；rtf_avg 低于 1.0 并不能证明模型可实时处理。尾部填充计入计算时间，但不计入音频时长。
+  brief: rtf_timing_jsonl -> jsonl_parse -> protocol_check -> aggregate -> percentile
+    -> bucket_summary -> rtf_metrics。
+pipeline_brief: rtf_timing_jsonl -> jsonl_parse -> protocol_check -> aggregate ->
+  percentile -> bucket_summary -> rtf_metrics.
+id: support-e93d7df00b68dce7
+revision: 1
+supersedes: null
+status: supported
+published_at: '2026-12-08'
+support:
+  tasks:
+  - asr
+  metrics:
+  - rtf
+  pipeline_ids:
+  - asr.en.rtf.streaming_rtf_v1
+chain:
+- task: asr
+  language: en
+  metric: rtf
+  pipeline_id: asr.en.rtf.streaming_rtf_v1
+  nodes:
+  - id: scoring/streaming_rtf
+    version: v1
+links:
+  docs:
+  - docs/tasks/asr.md
+  catalog: docs/pipeline_catalog.jsonl
+  source_change: https://github.com/PigeonDan1/sure-evaluation/commit/ede9fd120e587a4140ae7e6b2cad32dd9a57873e
+  related_changes: []
+  tests: []
+evidence:
+  source_commit: ede9fd120e587a4140ae7e6b2cad32dd9a57873e
+  source_files:
+  - docs/pipeline_catalog.jsonl
+  - docs/tasks/asr.md
+  - src/sure_eval/evaluation/nodes/scoring/streaming_rtf/manifest.yaml
+  - src/sure_eval/evaluation/tasks/asr/manifest.yaml
+  - src/sure_eval/evaluation/tasks/asr/routes.yaml
+  file_digests:
+    docs/pipeline_catalog.jsonl: 4a63b7eedd509eb69cd681630ef4259c4846d60104c5589d856d294036a82cda
+    src/sure_eval/evaluation/tasks/asr/manifest.yaml: fe33b330b72052c4a89e61d9eab47400e3c0b20ffbf2380b589f6f9d8a2d597c
+    src/sure_eval/evaluation/tasks/asr/routes.yaml: d22b377e5e4eeb5667267f9701d2dc8c378c3cfebe7caf302298320b776b53fa
+    src/sure_eval/evaluation/nodes/scoring/streaming_rtf/manifest.yaml: 44c360e6d9c7057c319da53859ab3394939ddcde224b9e7885e84f12c17bcafc
+    docs/tasks/asr.md: 45df63f0f88e5731163a320ea74c1c8b17eef38282a964ffb82a134d6dedb204
+  model: k3.1-pro
+  prompt_version: news_v1
+  copy_origin: model
+  test_result: Not run by news-agent; see source tests and commit checks.

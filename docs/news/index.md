@@ -8,6 +8,47 @@ New evaluation capabilities, their exact pipelines, and the source behind each u
 
 [Visual release notes](index.html) · [Latest updates](latest.md)
 
+<a id="support-e93d7df00b68dce7"></a>
+
+### SURE: Streaming ASR rtf Pipeline
+
+<kbd>Supported</kbd> &nbsp; 08 Dec 2026
+
+Adds asr.en.rtf.streaming\_rtf\_v1 for English ASR, using scoring/streaming\_rtf v1 to calculate streaming rtf from a required timing\_jsonl sidecar. rtf\_avg is duration-weighted, using model compute time and audio duration derived from audio\_samples at 16 kHz.
+
+| Task | Metric | Evaluation path |
+| :--- | :--- | :--- |
+| **ASR / en** | **rtf** | streaming rtf → `report.json` |
+
+<details>
+<summary>Exact pipeline IDs &amp; versioned nodes</summary>
+
+**ASR / rtf**
+
+```text
+asr.en.rtf.streaming_rtf_v1
+```
+
+`scoring/streaming_rtf` (v1) → `report.json`
+
+</details>
+
+> **Before you run**
+>
+> Runs mixing chunk sizes, feed sizes, or thread counts are rejected. rtf\_chunk\_p99 is the real-time criterion; rtf\_avg below 1.0 does not prove the model keeps up. Tail padding counts toward compute time but not audio duration.
+
+[Full announcement](../../docs/news/index.md#support-e93d7df00b68dce7) · Task docs: [asr](https://github.com/PigeonDan1/sure-evaluation/blob/ede9fd120e587a4140ae7e6b2cad32dd9a57873e/docs/tasks/asr.md) · [Catalog](https://github.com/PigeonDan1/sure-evaluation/blob/ede9fd120e587a4140ae7e6b2cad32dd9a57873e/docs/pipeline_catalog.jsonl) · [Source change](https://github.com/PigeonDan1/sure-evaluation/commit/ede9fd120e587a4140ae7e6b2cad32dd9a57873e)
+
+<details>
+<summary>Source &amp; validation</summary>
+
+Not run by news-agent; see source tests and commit checks.
+
+</details>
+
+
+---
+
 <a id="support-d7a66b2200763ef8"></a>
 
 ### EAR-1 v2 scoring for SD and Mandarin SA-ASR
