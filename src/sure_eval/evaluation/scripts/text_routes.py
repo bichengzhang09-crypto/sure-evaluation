@@ -25,10 +25,24 @@ def describe(task, *, script_module, metric=None, pipeline_id=None):
     )
 
 
-def execute(task, ref_file, hyp_file, *, output_dir, script_module, metric=None, pipeline_id=None):
+def execute(
+    task,
+    ref_file,
+    hyp_file,
+    *,
+    output_dir,
+    script_module,
+    metric=None,
+    pipeline_id=None,
+    require_complete_profile=False,
+):
     description = describe(task, script_module=script_module, metric=metric, pipeline_id=pipeline_id)
     routes, _ = load_task_routes(task)
     route = find_pipeline_route(routes, pipeline_id=description.pipeline_id)
-    selectors = {"profile": route["profile"]} if "profile" in route else {}
-    report = call_route_executor(route, ref_file=ref_file, hyp_file=hyp_file, **selectors)
+    kwargs = {"ref_file": ref_file, "hyp_file": hyp_file}
+    if "profile" in route:
+        kwargs["profile"] = route["profile"]
+    else:
+        kwargs["require_complete_profile"] = require_complete_profile
+    report = call_route_executor(route, **kwargs)
     return write_route_run_outputs(report=report, description=description, output_dir=output_dir)

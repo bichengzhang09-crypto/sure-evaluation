@@ -47,3 +47,90 @@ def test_text_route_cli(tmp_path, task, metric, ref, answer, expected):
     assert report["pipeline_id"] == route["pipeline_id"]
     assert report["score"] == expected
     assert report["details"]["items"][0]["instance_id"] == "sample"
+
+
+def _numeric_refs(count):
+    return "\n".join(
+        json.dumps({"instance_id": f"s{i}", "answer": str(1200 + i)})
+        for i in range(count)
+    ) + "\n"
+
+
+def test_numeric_profile_gate_blocks_incomplete_profile(tmp_path):
+    cli = CliRunner()
+    inventory = json.loads(
+        cli.invoke(app, ["metric", "routes", "text_generation",
+                         "--metric", "numeric_exact_match", "--json"]).output
+    )
+    route, = inventory["routes"]
+    pipeline = tmp_path / "pipeline.json"
+    cli.invoke(app, ["metric", "describe", "text_generation",
+                     "--pipeline-id", route["pipeline_id"], "--output", str(pipeline)])
+    refs, hyps = tmp_path / "ref.jsonl", tmp_path / "hyp.jsonl"
+    refs.write_text(_numeric_refs(10), encoding="utf-8")
+    hyps.write_text(
+        "\n".join(
+            json.dumps({"instance_id": f"s{i}", "status": "ok", "prediction": {"text": "1200"}})
+            for i in range(10)
+        ) + "\n",
+        encoding="utf-8",
+    )
+    result = cli.invoke(app, ["metric", "run", "--pipeline", str(pipeline),
+                              "--ref-file", str(refs), "--hyp-file", str(hyps),
+                              "--output-dir", str(tmp_path), "--json",
+                              "--require-complete-profile"])
+    assert result.exit_code == 1
+    assert "Incomplete numeric_exact_match profile" in result.output
+
+
+def test_numeric_profile_gate_reports_incomplete_without_flag(tmp_path):
+    cli = CliRunner()
+    inventory = json.loads(
+        cli.invoke(app, ["metric", "routes", "text_generation",
+                         "--metric", "numeric_exact_match", "--json"]).output
+    )
+    route, = inventory["routes"]
+    pipeline = tmp_path / "pipeline.json"
+    cli.invoke(app, ["metric", "describe", "text_generation",
+                     "--pipeline-id", route["pipeline_id"], "--output", str(pipeline)])
+    refs, hyps = tmp_path / "ref.jsonl", tmp_path / "hyp.jsonl"
+    refs.write_text(_numeric_refs(10), encoding="utf-8")
+    hyps.write_text(
+        "\n".join(
+            json.dumps({"instance_id": f"s{i}", "status": "ok", "prediction": {"text": "1200"}})
+            for i in range(10)
+        ) + "\n",
+        encoding="utf-8",
+    )
+    result = cli.invoke(app, ["metric", "run", "--pipeline", str(pipeline),
+                              "--ref-file", str(refs), "--hyp-file", str(hyps),
+                              "--output-dir", str(tmp_path), "--json"])
+    assert result.exit_code == 0, (result.output, result.exception)
+    summary = json.loads(result.output)
+    assert summary["profile_complete"] is False
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["details"]["profile_validation"]["complete"] is False
+
+
+def test_non_numeric_profile_gate_is_noop(tmp_path):
+    cli = CliRunner()
+    inventory = json.loads(
+        cli.invoke(app, ["metric", "routes", "text_qa", "--metric", "exact_match", "--json"]).output
+    )
+    route, = inventory["routes"]
+    pipeline = tmp_path / "pipeline.json"
+    cli.invoke(app, ["metric", "describe", "text_qa",
+                     "--pipeline-id", route["pipeline_id"], "--output", str(pipeline)])
+    refs, hyps = tmp_path / "ref.jsonl", tmp_path / "hyp.jsonl"
+    refs.write_text(json.dumps({"instance_id": "s0", "answers": ["pig"]}) + "\n", encoding="utf-8")
+    hyps.write_text(json.dumps({"instance_id": "s0", "status": "ok",
+                                "prediction": {"text": "pig"}}) + "\n", encoding="utf-8")
+    result = cli.invoke(app, ["metric", "run", "--pipeline", str(pipeline),
+                              "--ref-file", str(refs), "--hyp-file", str(hyps),
+                              "--output-dir", str(tmp_path), "--json",
+                              "--require-complete-profile"])
+    assert result.exit_code == 0, (result.output, result.exception)
+    summary = json.loads(result.output)
+    assert summary["profile_complete"] is True
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["details"]["profile_validation"]["note"] == "no pinned profile for this metric"

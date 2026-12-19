@@ -18,7 +18,7 @@ Per-instruction flags, prompt-level loose accuracy and instruction-level strict 
 
 ## Versioned Computation
 
-`scoring/ifeval_strict` v1. Apply the pinned Google strict and loose instruction checks. The primary score is the fraction of prompts satisfying every constraint under the strict check.
+`scoring/ifeval_strict` v1. Apply the pinned Google strict and loose instruction checks. The primary score is the fraction of prompts satisfying every constraint under the strict check. In report order the pinned instruction builders share a report-local random stream initialized with seed 0. The report records this scope and seed. Shuffling the reference file can change results on randomly parameterized constraints.
 
 ## Runtime and Assets
 
